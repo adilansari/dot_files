@@ -87,19 +87,6 @@ else
   fi
 fi
 
-# Properly handle zsh-syntax-highlighting re-sourcing
-if [[ -n "$ZSH_HIGHLIGHT_VERSION" ]]; then
-  # Already loaded - clean up existing widgets to prevent recursion
-  for widget in ${(k)widgets}; do
-    if [[ "$widgets[$widget]" == user:_zsh_highlight_widget_* ]]; then
-      zle -N $widget ${widgets[$widget]#user:_zsh_highlight_widget_}
-    fi
-  done
-  unset ZSH_HIGHLIGHT_VERSION
-  unfunction _zsh_highlight 2>/dev/null
-  unfunction _zsh_highlight_bind_widgets 2>/dev/null
-fi
-
 autoload -Uz add-zsh-hook
 _skip_secret_history() {
   local pat="*(passw|token|secret|api_key|apikey|authorization|bearer${HISTORY_SKIP_EXTRA:+|$HISTORY_SKIP_EXTRA})*"
@@ -109,3 +96,8 @@ add-zsh-hook zshaddhistory _skip_secret_history
 
 for f in ~/.config/zsh/conf.d/*.zsh(N); do source "$f"; done
 unset f
+
+# Must stay last: it only highlights widgets that already exist.
+if [[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi

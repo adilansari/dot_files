@@ -8,7 +8,7 @@ Public dotfiles. One shared base, plus an optional private overlay per machine.
 - That kind of data belongs in the private overlay (`OVERLAY_DIR` in `~/.config/dotfiles/profile`). Public files hold the logic and read the values from the overlay.
 - The home folder links into this working tree, so it is live config. Do not stash, reset, or switch branches here without asking. Use a git worktree for larger changes.
 - Scripts must run on bash 3.2 (the macOS default) and on Linux. Use `ln -s`, not `ln -sfh`.
-- Everything the installer does must be recorded, so `dots links` and `dots doctor` stay complete without a hand-kept list. Create links only with `link` or `link_each`. For anything that is not a link (a package list, a cloned tool, a file patched in place), call `record_extra <kind> <path> <detail>`.
+- Everything the installer does must be recorded, so `dots links` stays complete without a hand-kept list. `dots doctor` checks only the links. Create links only with `link` or `link_each`. For anything that is not a link (a package list, a cloned tool, a file patched in place), call `record_extra <kind> <path> <detail>`.
 
 ## Layout
 
