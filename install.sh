@@ -52,31 +52,33 @@ load_profile() {
 
 clone_if_missing() {
   local url=$1 dir=$2
-  if [[ ! -d $dir ]]; then
+  record_extra clone "$dir" "$url"
+  if [[ -z $no_packages && ! -d $dir ]]; then
     git clone --depth 1 "$url" "$dir"
   fi
 }
 
 install_packages() {
-  local f
-  case $(uname -s) in
-    Darwin)
-      if ! command -v brew >/dev/null; then
-        echo "Homebrew is not installed. Install it from https://brew.sh and run this again." >&2
-        exit 1
+  local f os
+  os=$(uname -s)
+
+  if [[ -z $no_packages && $os == Darwin ]] && ! command -v brew >/dev/null; then
+    echo "Homebrew is not installed. Install it from https://brew.sh and run this again." >&2
+    exit 1
+  fi
+
+  for f in "$DOT/packages/Brewfile" "$DOT/packages/Brewfile.$PROFILE"; do
+    if [[ -f $f ]]; then
+      record_extra packages "$f" "Homebrew"
+      if [[ -z $no_packages && $os == Darwin ]]; then
+        brew bundle --no-upgrade --file="$f"
       fi
-      for f in Brewfile "Brewfile.$PROFILE"; do
-        if [[ -f $DOT/packages/$f ]]; then
-          brew bundle --no-upgrade --file="$DOT/packages/$f"
-        fi
-      done
-      ;;
-    Linux)
-      if [[ -x $DOT/packages/linux.sh ]]; then
-        "$DOT/packages/linux.sh" "$PROFILE"
-      fi
-      ;;
-  esac
+    fi
+  done
+
+  if [[ -z $no_packages && $os == Linux && -x $DOT/packages/linux.sh ]]; then
+    "$DOT/packages/linux.sh" "$PROFILE"
+  fi
 
   clone_if_missing https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
   clone_if_missing https://github.com/tmux-plugins/tpm.git "$HOME/.tmux/plugins/tpm"
@@ -94,7 +96,7 @@ link_base() {
   link "$DOT/git/.gitignore"           "$HOME/.gitignore"
   link "$DOT/.bash_profile"            "$HOME/.bash_profile"
   link "$DOT/claude/CLAUDE.md"         "$HOME/.claude/CLAUDE.md"
-  link "$DOT/bin/dots"                  "$HOME/.local/bin/dots"
+  link "$DOT/bin/dots"                 "$HOME/.local/bin/dots"
 
   link_each "$DOT/tmux/.tmuxinator" "$HOME/.tmuxinator"
   link_each "$DOT/config/gh-dash"   "$CONFIG_DIR/gh-dash"
@@ -124,6 +126,7 @@ link_profile() {
 # Claude Code rewrites settings.json itself, so it is patched in place and never linked.
 patch_claude_settings() {
   local settings=$HOME/.claude/settings.json tmp
+  record_extra patched "$settings" "comment-audit hook entry"
   if ! command -v jq >/dev/null; then
     echo "skipped Claude hook registration: jq not found"
     return 0
@@ -145,6 +148,7 @@ patch_claude_settings() {
 configure_repo() {
   git -C "$DOT" config user.email "$(git config -f "$DOT/git/.gitconfig" user.email)"
   git -C "$DOT" config core.hooksPath .githooks
+  record_extra repo-config "$DOT" "user.email, core.hooksPath"
 }
 
 install_overlay() {
@@ -182,11 +186,11 @@ load_profile
 export DOTFILES_OVERLAY_DIR=$OVERLAY_DIR
 echo "profile: $PROFILE, overlay: ${OVERLAY_DIR:-none}"
 
-if [[ -z $no_packages ]]; then
-  install_packages
-fi
-
 mkdir -p "$DOTFILES_STATE_DIR"
+# Replace the old lists only after packages succeed: an empty links list makes the check report "all links ok".
+: > "$DOTFILES_EXTRAS_FILE.new"
+DOTFILES_EXTRAS_FILE=$DOTFILES_EXTRAS_FILE.new install_packages
+mv "$DOTFILES_EXTRAS_FILE.new" "$DOTFILES_EXTRAS_FILE"
 : > "$DOTFILES_LINKS_FILE"
 
 link_base

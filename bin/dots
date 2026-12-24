@@ -44,8 +44,53 @@ case $cmd in
   doctor)
     "$DOT/install.sh" --check
     ;;
+  links)
+    state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles
+    if [[ ! -f $state_dir/links ]]; then
+      echo "nothing recorded yet, run install.sh first" >&2
+      exit 1
+    fi
+    touch "$state_dir/extras"
+
+    awk -F'\t' -v home="$HOME" -v overlay="$OVERLAY_DIR" '
+      function tilde(path) {
+        return index(path, home) == 1 ? "~" substr(path, length(home) + 1) : path
+      }
+      function owner(path) {
+        return (overlay != "" && index(path, overlay "/") == 1) ? "overlay" : "public"
+      }
+      FILENAME == ARGV[1] { last[$1] = $2; next }
+      { printf "%-8s %-11s %-40s    %s\n", owner($2), $1, tilde($2), $3 }
+      END {
+        for (dst in last) {
+          printf "%-8s %-11s %-40s -> %s\n", owner(last[dst]), "link", tilde(dst), tilde(last[dst])
+        }
+      }' "$state_dir/links" "$state_dir/extras" | sort -u
+
+    if [[ -n $OVERLAY_DIR && -d $OVERLAY_DIR ]]; then
+      used=$({ cut -f2 "$state_dir/links"; cut -f2 "$state_dir/extras"; } | sort -u)
+      while IFS= read -r f; do
+        covered=
+        while IFS= read -r u; do
+          if [[ $f == "$u" || $f == "$u"/* ]]; then
+            covered=1
+            break
+          fi
+        done <<< "$used"
+        if [[ -z $covered ]]; then
+          shown=$f
+          if [[ $f == "$HOME"/* ]]; then
+            shown="~${f#"$HOME"}"
+          fi
+          printf '%-8s %-11s %s\n' overlay "NOT USED" "$shown"
+        fi
+      done < <(find "$OVERLAY_DIR" -type f \
+        -not -path '*/.git/*' -not -path '*/_import/*' \
+        -not -name install.sh -not -name .DS_Store | sort)
+    fi
+    ;;
   *)
-    echo "usage: dots status|sync|doctor" >&2
+    echo "usage: dots status|sync|doctor|links" >&2
     exit 2
     ;;
 esac

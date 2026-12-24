@@ -37,6 +37,7 @@ PROFILE=personal OVERLAY= ~/onebox/dot_files/install.sh
 | `dots status` | Git status of this repo and the overlay |
 | `dots sync` | Pull, then run the installer again |
 | `dots doctor` | List links that are missing or were replaced by a real file |
+| `dots links` | Show everything the installer manages (links, package lists, cloned tools, patched files) and where each comes from. Also lists overlay files that nothing uses. |
 
 ## Private overlay
 
