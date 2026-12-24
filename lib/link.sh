@@ -2,7 +2,13 @@
 
 DOTFILES_STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles
 DOTFILES_LINKS_FILE=$DOTFILES_STATE_DIR/links
+DOTFILES_EXTRAS_FILE=$DOTFILES_STATE_DIR/extras
 DOTFILES_BACKUP_DIR=$DOTFILES_STATE_DIR/backup/$(date +%Y%m%d-%H%M%S)
+
+record_extra() {
+  mkdir -p "$DOTFILES_STATE_DIR"
+  printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$DOTFILES_EXTRAS_FILE"
+}
 
 record_link() {
   mkdir -p "$DOTFILES_STATE_DIR"

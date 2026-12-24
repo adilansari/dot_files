@@ -8,14 +8,15 @@ Public dotfiles. One shared base, plus an optional private overlay per machine.
 - That kind of data belongs in the private overlay (`OVERLAY_DIR` in `~/.config/dotfiles/profile`). Public files hold the logic and read the values from the overlay.
 - The home folder links into this working tree, so it is live config. Do not stash, reset, or switch branches here without asking. Use a git worktree for larger changes.
 - Scripts must run on bash 3.2 (the macOS default) and on Linux. Use `ln -s`, not `ln -sfh`.
+- Everything the installer does must be recorded, so `dots links` and `dots doctor` stay complete without a hand-kept list. Create links only with `link` or `link_each`. For anything that is not a link (a package list, a cloned tool, a file patched in place), call `record_extra <kind> <path> <detail>`.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `install.sh` | Asks the profile once, installs packages, creates links, runs the overlay |
-| `lib/link.sh` | `link`, `link_each`, `check_links`. Overlays source it too. |
-| `bin/dots` | `dots status`, `dots sync`, `dots doctor` |
+| `lib/link.sh` | `link`, `link_each`, `record_extra`, `check_links`. Overlays source it too. |
+| `bin/dots` | `dots status`, `dots sync`, `dots doctor`, `dots links` |
 | `.githooks/` | Block commits that match the overlay's blocklist |
 | `packages/` | `Brewfile` (every machine), `Brewfile.personal`. Work packages are not public: they go in the overlay's `Brewfile`. |
 | `zsh/profiles/<profile>.zsh` | Profile-only shell setup |

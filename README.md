@@ -37,6 +37,7 @@ PROFILE=personal OVERLAY= ~/onebox/dot_files/install.sh
 | `dots status` | Git status of this repo and the overlay |
 | `dots sync` | Pull, then run the installer again |
 | `dots doctor` | List links that are missing or were replaced by a real file |
+| `dots links` | Show everything the installer manages (links, package lists, cloned tools, patched files) and where each comes from. Also lists overlay files that nothing uses. |
 
 ## Private overlay
 
@@ -46,7 +47,7 @@ An overlay is a folder with its own `install.sh`. It keeps machine-specific conf
 |---|---|
 | zsh | `~/.config/zsh/conf.d/*.zsh` |
 | git | `~/.config/git/local.gitconfig` |
-| tmux | `~/.config/tmux/local.conf` |
+| tmux | `~/.config/tmux/local.conf` (set `@tickers` here to show your own tickers) |
 | tmuxinator | `~/.tmuxinator/<name>.yml` |
 | gh-dash | `~/.config/gh-dash/config.yml` |
 | Claude Code | `~/.claude/rules/*.md`, `~/.claude/skills/<name>` |
