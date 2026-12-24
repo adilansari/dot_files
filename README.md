@@ -47,7 +47,7 @@ An overlay is a folder with its own `install.sh`. It keeps machine-specific conf
 |---|---|
 | zsh | `~/.config/zsh/conf.d/*.zsh` |
 | git | `~/.config/git/local.gitconfig` |
-| tmux | `~/.config/tmux/local.conf` |
+| tmux | `~/.config/tmux/local.conf` (set `@tickers` here to show your own tickers) |
 | tmuxinator | `~/.tmuxinator/<name>.yml` |
 | gh-dash | `~/.config/gh-dash/config.yml` |
 | Claude Code | `~/.claude/rules/*.md`, `~/.claude/skills/<name>` |
