@@ -124,21 +124,30 @@ link_profile() {
 }
 
 # Claude Code rewrites settings.json itself, so it is patched in place and never linked.
+# shellcheck disable=SC2016
 patch_claude_settings() {
-  local settings=$HOME/.claude/settings.json tmp
-  record_extra patched "$settings" "comment-audit hook entry"
+  local settings=$HOME/.claude/settings.json
+  record_extra patched "$settings" "comment-audit and comment-pass-reminder hook entries"
   if ! command -v jq >/dev/null; then
     echo "skipped Claude hook registration: jq not found"
     return 0
   fi
   [[ -f $settings ]] || echo '{}' > "$settings"
-  if grep -q 'comment-audit.sh' "$settings"; then
+  register_claude_hook "$settings" PostToolUse comment-audit.sh \
+    '{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"sh \"$HOME/.claude/hooks/comment-audit.sh\""}]}'
+  register_claude_hook "$settings" Stop comment-pass-reminder.py \
+    '{"hooks":[{"type":"command","command":"python3 \"$HOME/.claude/hooks/comment-pass-reminder.py\""}]}'
+}
+
+register_claude_hook() {
+  local settings=$1 event=$2 script=$3 entry=$4 tmp
+  if grep -qF "$script" "$settings"; then
     return 0
   fi
   tmp=$(mktemp)
-  if jq '.hooks.PostToolUse += [{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"sh \"$HOME/.claude/hooks/comment-audit.sh\""}]}]' "$settings" > "$tmp"; then
+  if jq --arg event "$event" --argjson entry "$entry" '.hooks[$event] += [$entry]' "$settings" > "$tmp"; then
     mv "$tmp" "$settings"
-    echo "registered comment-audit hook in $settings"
+    echo "registered $script in $settings"
   else
     rm -f "$tmp"
     echo "WARN: could not patch $settings (invalid JSON?), left unchanged" >&2

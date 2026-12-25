@@ -1,1 +1,3 @@
+# GPG Suite puts gpg at this path, and a second one would shadow it.
+brew "gnupg" unless File.exist?("/usr/local/bin/gpg")
 brew "yazi"

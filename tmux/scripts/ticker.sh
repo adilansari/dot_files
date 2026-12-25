@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: ticker.sh SYMBOL [LABEL]
-# Examples: ticker.sh VGT | ticker.sh %5EGSPC S&P500
+# Examples: ticker.sh VGT | ticker.sh ^GSPC "S&P500"
 SYMBOL="${1:-VGT}"
 export LABEL="${2:-$SYMBOL}"
 CACHE_DIR="/tmp/tmux-ticker"
@@ -11,7 +11,8 @@ mkdir -p "$CACHE_DIR"
 
 # Use cache if fresh enough
 if [ -f "$CACHE_FILE" ]; then
-  age=$(( $(date +%s) - $(stat -f %m "$CACHE_FILE") ))
+  modified=$(stat -c %Y "$CACHE_FILE" 2>/dev/null || stat -f %m "$CACHE_FILE")
+  age=$(( $(date +%s) - modified ))
   if [ "$age" -lt "$CACHE_TTL" ]; then
     cat "$CACHE_FILE"
     exit 0
