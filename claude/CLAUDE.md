@@ -46,7 +46,7 @@ When creating plans (plan mode, /architect, or any design/implementation plannin
 
 ## Comments
 
-**Do this every time: before you present or commit code you wrote, make a dedicated comment pass.** Re-read every comment you added and delete any that fail the bar below. This is a required final step on a coding task — the same standing as signed commits, not "if you remember." Your default is to over-comment; this pass is what counters it.
+Before you present or commit code you wrote, re-read every comment you added and delete any that fail the bar below.
 
 A comment earns its place only when the *why* is non-obvious to someone reading the code cold:
 - a hidden invariant or business rule the code enforces
@@ -82,11 +82,10 @@ func applyArchivedAtPatch(note *Note, archivedAt *time.Time) { ... }
 
 ## Workflow
 
-- Before making changes, understand the existing code structure
 - Make incremental changes that are easy to review
 - When debugging, explain the root cause, not just the fix
 - Always use signed commits (`git commit -S`)
-- Prefer launching subagents for parallelizable work — e.g., fixing multiple bugs, replying to several PR comments, researching across files. If tasks are independent, run them concurrently via the Agent tool rather than doing them sequentially.
+- Use subagents for large, independent pieces of work, such as a wide multi-file investigation or several unrelated bugs. Do work that takes a handful of tool calls yourself, including checking it. Brief each subagent fully the first time, use as few as the work needs, and start independent ones in one message.
 
 ## GitHub
 
