@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+if ! command -v gitleaks >/dev/null; then
+  echo "gitleaks not found, skipped the secret scan" >&2
+elif ! gitleaks git --pre-commit --staged --redact --no-banner --verbose --log-level error; then
+  echo "commit blocked: gitleaks found a possible secret in the staged changes" >&2
+  exit 1
+fi
+
 blocklist=${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/blocklist
 [[ -f $blocklist ]] || exit 0
 

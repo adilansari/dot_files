@@ -17,7 +17,7 @@ Public dotfiles. One shared base, plus an optional private overlay per machine.
 | `install.sh` | Asks the profile once, installs packages, creates links, runs the overlay |
 | `lib/link.sh` | `link`, `link_each`, `record_extra`, `check_links`. Overlays source it too. |
 | `bin/dots` | `dots status`, `dots sync`, `dots doctor`, `dots links` |
-| `.githooks/` | Block commits that match the overlay's blocklist |
+| `.githooks/` | Block commits that contain a secret (gitleaks) or match the overlay's blocklist. For a false positive, add its fingerprint to `.gitleaksignore`. |
 | `packages/` | `Brewfile` (every machine), `Brewfile.personal`. Work packages are not public: they go in the overlay's `Brewfile`. |
 | `zsh/profiles/<profile>.zsh` | Profile-only shell setup |
 | `git/profiles/<profile>.gitconfig` | Profile-only git setup |
