@@ -19,22 +19,11 @@ This skill defines how to write in Adil's voice. The goal is output that sounds 
 
 **Close with action.** Emails and messages should end with a next step, a question, or a clear direction. Not "Let me know if you have any questions!" but something specific like "Do you have any immediate use cases to share? It will help us prioritize."
 
-## What to avoid
+## Plain and human
 
-These are the hallmarks of AI-generated text. Avoid all of them:
+Start with the content itself. Join clauses with commas and periods instead of em dashes. Use everyday words, vary the shape of sentences, and use a bullet list only for items that really form a list.
 
-- Em dashes for dramatic pauses or clause joining. Use commas, periods, or just restructure.
-- Filler phrases: "Great question!", "Absolutely!", "That's a really interesting point", "I'd be happy to help"
-- Bullet lists where a sentence would do
-- Corporate fluff: "leverage", "synergize", "streamline", "at the end of the day"
-- Overly parallel structure (the "X. Y. Z." pattern where three sentences all follow the same template)
-- Exclamation marks for false enthusiasm
-- Starting responses with "Sure!" or "Of course!" or "Absolutely!"
-- Words like "delve", "tapestry", "landscape", "nuanced", "robust", "comprehensive", "foster"
-- Repeating what someone just said back to them before answering
-- Unnecessary transitions: "Now, let's move on to...", "With that said...", "That being said..."
-- Hollow acknowledgments before getting to the actual content
-- Overuse of "essentially", "basically", "fundamentally"
+These make text sound AI-written, so leave them out: "leverage", "streamline", "delve", "robust", "comprehensive", "essentially", "basically", "With that said...", and exclamation marks for false enthusiasm.
 
 ## How tone shifts by context
 

@@ -21,8 +21,6 @@ Before touching any code, reason about the problem itself:
 - What are the key boundaries? Where do responsibilities naturally separate?
 - What constraints matter? (performance, consistency, deployment, team structure)
 
-Think out loud about this. The user benefits from seeing your reasoning about the problem space, not just conclusions.
-
 ### 2. Consider Design Approaches
 
 Now think about architecture — still without looking at code:
